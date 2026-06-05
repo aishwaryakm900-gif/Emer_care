@@ -34,10 +34,14 @@ export const SocketProvider = ({ children }) => {
             
             // Trigger Deep OS Native Notification displaying the exact issuer details and context
             if ("Notification" in window && Notification.permission === "granted") {
-                new Notification("🆘 DISTRESS SIGNAL RECEIVED", {
-                    body: `Target: ${alertData.issuerName} (${alertData.issuerPhone || 'No Contact'})\nMedical Passport:\nAllergies: ${alertData.medicalInfo?.allergies?.join(',') || 'None'}\nMeds: ${alertData.medicalInfo?.medications?.join(',') || 'None'}\nConds: ${alertData.medicalInfo?.conditions?.join(',') || 'None'}`,
-                    requireInteraction: true
-                });
+                try {
+                    new Notification("🆘 DISTRESS SIGNAL RECEIVED", {
+                        body: `Target: ${alertData.issuerName} (${alertData.issuerPhone || 'No Contact'})\nMedical Passport:\nAllergies: ${alertData.medicalInfo?.allergies?.join(',') || 'None'}\nMeds: ${alertData.medicalInfo?.medications?.join(',') || 'None'}\nConds: ${alertData.medicalInfo?.conditions?.join(',') || 'None'}`,
+                        requireInteraction: true
+                    });
+                } catch (e) {
+                    console.log('Native notification not supported in this context', e);
+                }
             }
 
             try {

@@ -3,12 +3,25 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Profile() {
     const { user, updateProfile } = useAuth();
-    const [formData, setFormData] = useState({ allergies: '', medications: '', conditions: '', phone: '' });
+    const [formData, setFormData] = useState({ 
+        name: '',
+        age: '',
+        bloodGroup: '',
+        emergencyContact: '',
+        allergies: '', 
+        medications: '', 
+        conditions: '', 
+        phone: '' 
+    });
     const [status, setStatus] = useState('');
 
     useEffect(() => {
         if (user) {
             setFormData({
+                name: user.name !== 'Anonymous Node' ? user.name : '',
+                age: user.medicalInfo?.age || '',
+                bloodGroup: user.medicalInfo?.bloodGroup || '',
+                emergencyContact: user.medicalInfo?.emergencyContact || '',
                 allergies: user.medicalInfo?.allergies?.join(', ') || '',
                 medications: user.medicalInfo?.medications?.join(', ') || '',
                 conditions: user.medicalInfo?.conditions?.join(', ') || '',
@@ -23,8 +36,12 @@ export default function Profile() {
         try {
             const arrFormat = (str) => str.split(',').map(s => s.trim()).filter(s => s !== '');
             const payload = {
+                name: formData.name,
                 phone: formData.phone,
                 medicalInfo: {
+                    age: formData.age,
+                    bloodGroup: formData.bloodGroup,
+                    emergencyContact: formData.emergencyContact,
                     allergies: arrFormat(formData.allergies),
                     medications: arrFormat(formData.medications),
                     conditions: arrFormat(formData.conditions)
@@ -48,6 +65,47 @@ export default function Profile() {
             </p>
 
             <form onSubmit={handleSubmit}>
+                <div className="input-group">
+                    <label className="input-label">Full Name</label>
+                    <input 
+                        type="text" 
+                        className="input-field" 
+                        value={formData.name} 
+                        onChange={(e) => setFormData({...formData, name: e.target.value})} 
+                    />
+                </div>
+
+                <div className="input-group">
+                    <label className="input-label">Age</label>
+                    <input 
+                        type="number" 
+                        className="input-field" 
+                        value={formData.age} 
+                        onChange={(e) => setFormData({...formData, age: e.target.value})} 
+                    />
+                </div>
+
+                <div className="input-group">
+                    <label className="input-label">Blood Group</label>
+                    <input 
+                        type="text" 
+                        className="input-field" 
+                        placeholder="e.g. O+, A-"
+                        value={formData.bloodGroup} 
+                        onChange={(e) => setFormData({...formData, bloodGroup: e.target.value})} 
+                    />
+                </div>
+
+                <div className="input-group">
+                    <label className="input-label">Emergency Contact</label>
+                    <input 
+                        type="text" 
+                        className="input-field" 
+                        placeholder="e.g. John Doe - 555-1234"
+                        value={formData.emergencyContact} 
+                        onChange={(e) => setFormData({...formData, emergencyContact: e.target.value})} 
+                    />
+                </div>
                 <div className="input-group">
                     <label className="input-label">Registered Contact Number</label>
                     <input 
